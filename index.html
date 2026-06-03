@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P.4 English Game: The Big Breakfast</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #F5A623;
+            --success: #2ECC71;
+            --danger: #E74C3C;
+            --bg: #F4F7F6;
+            --card-front: #FFFFFF;
+            --card-back: #EBF5FB;
+            --text: #2C3E50;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #DDD;
+            color: #666;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(74,144,226,0.3);
+        }
+
+        /* Content Sections */
+        .game-section {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        /* --- FLASHCARD STYLES --- */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 280px;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 2px solid #E0E0E0;
+        }
+
+        .card-front {
+            background-color: var(--card-front);
+        }
+
+        .card-back {
+            background-color: var(--card-back);
+            transform: rotateY(180deg);
+            border-color: #AED6F1;
+        }
+
+        /* Word Layout with Audio Button */
+        .word-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        .word-title {
+            font-size: 32px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .speak-btn {
+            background: #EBF5FB;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .speak-btn:hover {
+            background: #AED6F1;
+            transform: scale(1.05);
+        }
+
+        .pos {
+            font-style: italic;
+            color: #7F8C8D;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .definition {
+            font-size: 16px;
+            line-height: 1.5;
+            color: var(--text);
+            background: rgba(0,0,0,0.02);
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .example-box {
+            margin-top: 10px;
+            font-size: 15px;
+            color: #444;
+            text-align: left;
+            width: 100%;
+            border-left: 4px solid var(--secondary);
+            padding-left: 10px;
+        }
+
+        .card-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-sec { background: #E0E0E0; color: #333; }
+        .btn-sec:hover { background: #D2D2D2; }
+        .btn-pri { background: var(--secondary); color: white; }
+        .btn-pri:hover { background: #E59813; }
+
+        /* --- CLOZE QUIZ STYLES --- */
+        .progress-bar-container {
+            background: #EEE;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .quiz-container {
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sentence {
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 140px;
+            border-bottom: 3px solid var(--text);
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            padding: 0 5px;
+            margin: 0 5px;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #F9F9F9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #CCC;
+        }
+
+        .word-chip {
+            background: white;
+            border: 2px solid #DDD;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .word-chip:hover:not(.used) {
+            border-color: var(--primary);
+            background: #EBF5FB;
+            transform: translateY(-2px);
+        }
+
+        .word-chip.used {
+            background: #E0E0E0;
+            color: #999;
+            border-color: #E0E0E0;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            min-height: 27px;
+            text-align: center;
+        }
+
+        .feedback.correct { color: var(--success); }
+        .feedback.wrong { color: var(--danger); }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .score-board {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .score-num {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .word-title { font-size: 26px; }
+            .sentence { font-size: 16px; }
+            .word-chip { padding: 6px 12px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>“The Big Breakfast” Learning Hub</h1>
+        <div class="student-info">
+            <div><strong>Name:</strong> __________________</div>
+            <div><strong>Class:</strong> P.4 ______</div>
+            <div><strong>Date:</strong> 2026-06-03</div>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('flashcards')">🃏 Vocabulary Flashcards</button>
+        <button class="tab-btn" onclick="switchTab('quiz')">📝 Fill in the Blanks</button>
+    </div>
+
+    <section id="flashcards-section" class="game-section active">
+        <h3>Part A: Read and Learn</h3>
+        <p style="color:#666; font-size:14px; margin-bottom:10px;">Click the card to flip. Click 🔊 to hear the pronunciation.</p>
+        
+        <div class="flashcard-container" onclick="flipCard()">
+            <div class="flashcard" id="main-card">
+                <div class="card-face card-front">
+                    <div id="card-index" style="position:absolute; top:15px; left:20px; color:#999; font-size:14px;"></div>
+                    <div class="word-wrapper">
+                        <div class="word-title" id="front-word">Loading...</div>
+                        <button class="speak-btn" id="speak-button" title="Listen to pronunciation">🔊</button>
+                    </div>
+                    <div class="pos" id="front-pos"></div>
+                    <div style="color:var(--primary); font-size:14px; margin-top:20px;">💡 Click to see definition</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="definition" id="back-def"></div>
+                    <div class="example-box">
+                        <strong>Example:</strong>
+                        <p id="back-ex"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-controls">
+            <button class="btn btn-sec" onclick="prevCard(event)">◀ Previous</button>
+            <button class="btn btn-pri" onclick="event.stopPropagation(); flipCard();">🔄 Flip Card</button>
+            <button class="btn btn-sec" onclick="nextCard(event)">Next ▶</button>
+        </div>
+    </section>
+
+    <section id="quiz-section" class="game-section">
+        <h3>Part B: Fill in the Blanks</h3>
+        <p style="color:#666; font-size:14px; margin-bottom:15px;">Click a word from the bank below to fill in the blank.</p>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="quiz-progress"></div>
+        </div>
+
+        <div id="quiz-body">
+            <div class="quiz-container">
+                <div class="sentence" id="quiz-sentence"></div>
+            </div>
+
+            <div class="word-bank" id="quiz-word-bank"></div>
+
+            <div class="feedback" id="quiz-feedback"></div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-sec" id="reset-btn" onclick="resetCurrentQuestion()" style="display:none;">Clear Answer</button>
+                <button class="btn btn-pri" id="next-q-btn" onclick="submitOrNext()" disabled>Check Answer</button>
+            </div>
+        </div>
+
+        <div id="quiz-result" class="score-board" style="display:none;">
+            <h2>Excellent Effort! 🎉</h2>
+            <p>You have completed the sentence training.</p>
+            <div class="score-num" id="final-score">0 / 12</div>
+            <button class="btn btn-pri" onclick="restartQuiz()">Try Again</button>
+        </div>
+    </section>
+
+    <script>
+        // --- DATA STATE ---
+        const vocabData = [
+            { word: "afterwards", pos: "Adverb", def: "After the time mentioned", ex: "Let's have lunch first. We can go to the supermarket afterwards." },
+            { word: "crowded", pos: "Adjective", def: "Full of people", ex: "They got to the restaurant and found it was crowded with people." },
+            { word: "queued", pos: "Verb", def: "To wait in a line of people, often to buy something", ex: "They got their food trays and queued up in a line." },
+            { word: "chance", pos: "Noun", def: "The level of possibility that something will happen", ex: "I don't think I have a chance of winning." },
+            { word: "staircase", pos: "Noun", def: "A set of stairs inside a building, usually with a bar to hold on to", ex: "It took them into a large hall with a big staircase." },
+            { word: "round the corner", pos: "Adjective phrase", def: "If you say that something is around the corner, you mean that it is very near.", ex: "My new school is just round the corner." },
+            { word: "corridor", pos: "Noun", def: "A long passage in a building or train", ex: "Her office is at the end of the corridor." },
+            { word: "storeroom", pos: "Noun", def: "A room for keeping things in while they are not being used", ex: "You can get a broom from the storeroom on the first floor." },
+            { word: "fierce", pos: "Adjective", def: "Strong and powerful, often scary", ex: "Three fierce dogs chased after the poor cat." },
+            { word: "plump", pos: "Adjective", def: "Having a nice, soft, rounded body or shape", ex: "There are a lot of plump chickens in the farm." },
+            { word: "chores", pos: "Noun", def: "A job or piece of work that is often boring but needs to be done regularly", ex: "I will go shopping when I finish my chores." },
+            { word: "whispered", pos: "Verb", def: "To speak very quietly so that only the person close to you can hear you", ex: "Sam got close to his sister and whispered something in his ear." }
+        ];
+
+        const quizData = [
+            { sentence: "1. We <span class='blank' id='b1'>_______</span> outside the cinema this morning.", answer: "queued" },
+            { sentence: "2. Please go down the <span class='blank' id='b2'>_______</span> and go to the ground floor.", answer: "staircase" },
+            { sentence: "3. Shall we have afternoon tea first and go to the park <span class='blank' id='b3'>_______</span>?", answer: "afterwards" },
+            { sentence: "4. He walked along the dark <span class='blank' id='b4'>_______</span> to reach his room.", answer: "corridor" },
+            { sentence: "5. Jane <span class='blank' id='b5'>_______</span> in my ear because we were at the library.", answer: "whispered" },
+            { sentence: "6. I missed the <span class='blank' id='b6'>_______</span> to visit my grandparents last summer.", answer: "chance" },
+            { sentence: "7. The king ordered his servants to clean his bedroom <span class='blank' id='b7'>_______</span>.", answer: "round the corner" },
+            { sentence: "8. The party was so <span class='blank' id='b8'>_______</span> that it was difficult to move around.", answer: "crowded" },
+            { sentence: "9. The <span class='blank' id='b9'>_______</span> tiger stared at us from behind the bars.", answer: "fierce" },
+            { sentence: "10. We found some glue in the <span class='blank' id='b10'>_______</span> and take it to the classroom.", answer: "storeroom" },
+            { sentence: "11. Mum is very tired because she did all the <span class='blank' id='b11'>_______</span>.", answer: "chores" },
+            { sentence: "12. The <span class='blank' id='b12'>_______</span> man buys the extra-large jacket because only that could fit him.", answer: "plump" }
+        ];
+
+        // --- APP STATE ---
+        let currentCardIdx = 0;
+        let currentQuizIdx = 0;
+        let selectedAnswer = "";
+        let usedWords = [];
+        let totalCorrectAnswers = 0;
+        let isEvaluated = false;
+
+        // --- AUDIO ENGINE (TEXT-TO-SPEECH) ---
+        function speakWord(wordText) {
+            if ('speechSynthesis' in window) {
+                // Cancel any previous queue to avoid overlap audio
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(wordText);
+                utterance.lang = 'en-US'; // Set to US English (or 'en-GB' for British)
+                utterance.rate = 0.85;    // Custom child-friendly pace
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+            window.speechSynthesis.cancel(); // Mute speech when toggling tabs
+            
+            if(tab === 'flashcards') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('flashcards-section').classList.add('active');
+                updateCard(true); // Speak on enter tab
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('quiz-section').classList.add('active');
+                initQuiz();
+            }
+        }
+
+        // --- FLASHCARD LOGIC ---
+        function updateCard(autoSpeak = true) {
+            const cardElement = document.getElementById('main-card');
+            cardElement.classList.remove('flipped');
+            
+            setTimeout(() => {
+                const data = vocabData[currentCardIdx];
+                document.getElementById('card-index').innerText = `${currentCardIdx + 1} / ${vocabData.length}`;
+                document.getElementById('front-word').innerText = data.word;
+                document.getElementById('front-pos').innerText = `(${data.pos})`;
+                document.getElementById('back-def').innerText = data.def;
+                document.getElementById('back-ex').innerText = data.ex;
+                
+                // Audio button handling
+                const speakBtn = document.getElementById('speak-button');
+                speakBtn.onclick = function(event) {
+                    event.stopPropagation(); // Avoid accidental flipping when clicking audio button
+                    speakWord(data.word);
+                };
+
+                if (autoSpeak) {
+                    speakWord(data.word);
+                }
+            }, 150);
+        }
+
+        function flipCard() {
+            document.getElementById('main-card').classList.toggle('flipped');
+        }
+
+        function nextCard(e) {
+            e.stopPropagation();
+            currentCardIdx = (currentCardIdx + 1) % vocabData.length;
+            updateCard(true);
+        }
+
+        function prevCard(e) {
+            e.stopPropagation();
+            currentCardIdx = (currentCardIdx - 1 + vocabData.length) % vocabData.length;
+            updateCard(true);
+        }
+
+        // --- QUIZ LOGIC ---
+        function initQuiz() {
+            renderQuestion();
+            renderWordBank();
+            updateProgressBar();
+        }
+
+        function renderQuestion() {
+            isEvaluated = false;
+            selectedAnswer = "";
+            const data = quizData[currentQuizIdx];
+            document.getElementById('quiz-sentence').innerHTML = data.sentence;
+            document.getElementById('quiz-feedback').innerText = "";
+            document.getElementById('quiz-feedback').className = "feedback";
+            document.getElementById('next-q-btn').innerText = "Check Answer";
+            document.getElementById('next-q-btn').disabled = true;
+            document.getElementById('reset-btn').style.display = "none";
+        }
+
+        function renderWordBank() {
+            const bank = document.getElementById('quiz-word-bank');
+            bank.innerHTML = "";
+            vocabData.forEach(item => {
+                const chip = document.createElement('button');
+                chip.className = "word-chip";
+                chip.innerText = item.word;
+                if (usedWords.includes(item.word)) {
+                    chip.classList.add('used');
+                } else {
+                    chip.onclick = () => selectWord(item.word);
+                }
+                bank.appendChild(chip);
+            });
+        }
+
+        function selectWord(word) {
+            if (isEvaluated) return;
+            selectedAnswer = word;
+            speakWord(word); // Pronounce word immediately upon selection!
+            const currentBlank = document.querySelector('.blank');
+            if (currentBlank) {
+                currentBlank.innerText = word;
+            }
+            document.getElementById('next-q-btn').disabled = false;
+            document.getElementById('reset-btn').style.display = "inline-block";
+        }
+
+        function resetCurrentQuestion() {
+            if (isEvaluated) return;
+            selectedAnswer = "";
+            const currentBlank = document.querySelector('.blank');
+            if (currentBlank) {
+                currentBlank.innerText = "_______";
+            }
+            document.getElementById('next-q-btn').disabled = true;
+            document.getElementById('reset-btn').style.display = "none";
+        }
+
+        function submitOrNext() {
+            const btn = document.getElementById('next-q-btn');
+            if (!isEvaluated) {
+                isEvaluated = true;
+                const correctAnswer = quizData[currentQuizIdx].answer;
+                const feedbackEl = document.getElementById('quiz-feedback');
+                
+                if (selectedAnswer === correctAnswer) {
+                    feedbackEl.innerText = "✨ Correct! Well done.";
+                    feedbackEl.classList.add('correct');
+                    totalCorrectAnswers++;
+                    usedWords.push(correctAnswer); 
+                } else {
+                    feedbackEl.innerText = `❌ Incorrect. The correct answer is "${correctAnswer}".`;
+                    feedbackEl.classList.add('wrong');
+                }
+                
+                document.getElementById('reset-btn').style.display = "none";
+                btn.innerText = currentQuizIdx < quizData.length - 1 ? "Next Question ➔" : "View Final Results ➔";
+            } else {
+                currentQuizIdx++;
+                if (currentQuizIdx < quizData.length) {
+                    initQuiz();
+                } else {
+                    showFinalResults();
+                }
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = (currentQuizIdx / quizData.length) * 100;
+            document.getElementById('quiz-progress').style.width = `${progress}%`;
+        }
+
+        function showFinalResults() {
+            document.getElementById('quiz-progress').style.width = "100%";
+            document.getElementById('quiz-body').style.display = "none";
+            document.getElementById('quiz-result').style.display = "block";
+            document.getElementById('final-score').innerText = `${totalCorrectAnswers} / ${quizData.length}`;
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            totalCorrectAnswers = 0;
+            usedWords = [];
+            document.getElementById('quiz-body').style.display = "block";
+            document.getElementById('quiz-result').style.display = "none";
+            initQuiz();
+        }
+
+        // Initialize App without instant audio to prevent modern browser security blocking policies
+        updateCard(false);
+    </script>
+</body>
+</html>
